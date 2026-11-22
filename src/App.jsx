@@ -2285,7 +2285,7 @@ function LoginScreen({ onLogin }) {
         </div>
 
         <div style={{ fontSize: 11, color: "#666", marginTop: 20, textAlign: "center", letterSpacing: "0.04em" }}>
-          ELITEFIT © 2026 · POWERED BY AI
+          ELITEFIT © 2026 · POWERED BY AI · <a href="/confidentialite.html" style={{ color: "inherit" }}>CONFIDENTIALITÉ</a>
         </div>
       </div>
     </div>
@@ -2898,6 +2898,20 @@ function NotificationBanner() {
   localStorage.setItem("elitefit_user", JSON.stringify(u));
 };  const handleLogout = () => { setUser(null); localStorage.removeItem("elitefit_user"); setDataLoaded(false); setSessions([]); setNutritionJournal([]); setMacroResult(null); setProgrammeActif(null); setUserProfile(null); setIsPremium(false); };
   const handleUnlock = (code) => setIsPremium(true);
+  const handleDeleteAccount = async () => {
+    if (!window.confirm("Supprimer définitivement ton compte et toutes tes données (séances, nutrition, programme) de cet appareil ?\n\nCette action est irréversible. Si tu as un abonnement Premium, pense aussi à le résilier depuis ton e-mail Gumroad.")) return;
+    try {
+      const r = await window.storage.get("elitefit:users");
+      const users = r ? JSON.parse(r.value) : {};
+      for (const email of Object.keys(users)) {
+        if (users[email]?.userId === user.userId) delete users[email];
+      }
+      await window.storage.set("elitefit:users", JSON.stringify(users));
+      await window.storage.delete(`elitefit:${user.userId}`);
+    } catch {}
+    localStorage.removeItem("elitefit_license");
+    handleLogout();
+  };
   const handleStartSession = (prog) => { setProgrammeActif(prog); setTab("suivi"); };
   const handleAddSession = (s) => setSessions(prev => [...prev, s]);
   const goTo = (id) => { setTab(id); setMenuOpen(false); };
@@ -2963,6 +2977,10 @@ function NotificationBanner() {
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                     Se déconnecter
                   </button>
+                  <button onClick={() => { setMenuOpen(false); handleDeleteAccount(); }}
+                    style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", textAlign: "left", padding: "9px 16px", borderRadius: 9, border: "none", cursor: "pointer", fontSize: 11, fontWeight: 500, background: "transparent", color: C.muted }}>
+                    Supprimer mon compte
+                  </button>
                 </div>
               </div>
             )}
@@ -2982,7 +3000,7 @@ function NotificationBanner() {
         {tab === "coach" && (isPremium ? <CoachIA sessions={sessions} nutrition={nutritionJournal} /> : <PremiumLock onUnlock={handleUnlock} />)}      </main>
 
       <footer style={{ textAlign: "center", padding: "16px", borderTop: `1px solid ${C.border}`, fontSize: 11, color: C.muted, letterSpacing: "0.08em" }}>
-        ELITEFIT © 2026 · POWERED BY AI
+        ELITEFIT © 2026 · POWERED BY AI · <a href="/confidentialite.html" style={{ color: "inherit" }}>CONFIDENTIALITÉ</a>
       </footer>
     </div>
   );
