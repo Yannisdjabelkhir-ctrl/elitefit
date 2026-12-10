@@ -1639,6 +1639,35 @@ function Nutrition({ journal, setJournal, isPremium }) {
   );
 }
 
+// Affiche le texte du coach : **gras**, titres (#), listes (- • *, 1.)
+function renderInline(str, keyBase) {
+  return str.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") && part.length > 4
+      ? <strong key={keyBase + "-" + i} style={{ color: C.gold, fontWeight: 700 }}>{part.slice(2, -2)}</strong>
+      : <React.Fragment key={keyBase + "-" + i}>{part.replace(/\*\*/g, "")}</React.Fragment>
+  );
+}
+
+function ChatText({ text }) {
+  const lines = String(text || "").split("\n");
+  return (
+    <>
+      {lines.map((raw, i) => {
+        const line = raw.trimEnd();
+        if (!line.trim()) return <div key={i} style={{ height: 8 }} />;
+        const h = line.match(/^#{1,6}\s+(.*)$/);
+        if (h) return <div key={i} style={{ fontWeight: 800, color: C.gold, marginTop: 6, marginBottom: 2 }}>{renderInline(h[1].replace(/\*\*/g, ""), i)}</div>;
+        const b = line.match(/^\s*[-•*]\s+(.*)$/);
+        if (b) return <div key={i} style={{ display: "flex", gap: 8, paddingLeft: 4 }}><span style={{ color: C.gold }}>•</span><span>{renderInline(b[1], i)}</span></div>;
+        const n = line.match(/^\s*(\d+)[.)]\s+(.*)$/);
+        if (n) return <div key={i} style={{ display: "flex", gap: 8, paddingLeft: 4 }}><span style={{ color: C.gold, fontWeight: 700 }}>{n[1]}.</span><span>{renderInline(n[2], i)}</span></div>;
+        if (/^-{3,}$/.test(line.trim())) return <div key={i} style={{ borderTop: `1px solid ${C.border}`, margin: "8px 0" }} />;
+        return <div key={i}>{renderInline(line, i)}</div>;
+      })}
+    </>
+  );
+}
+
 function CoachIA({ sessions, nutrition }) {
   const streak = calculerStreak(sessions || []);  
   const totalKcalToday = (nutrition || []).reduce((s, n) => s + (n.kcal || 0) * (n.qty || 1), 0);  
@@ -1705,7 +1734,7 @@ Reste concis, pratique et toujours positif. Utilise des emojis avec modération.
         <div style={{ padding: 20, minHeight: 320, display: "flex", flexDirection: "column", gap: 12, maxHeight: 400, overflowY: "auto" }}>
           {messages.map((m, i) => (
             <div key={i} style={{ display: "flex", justifyContent: m.role === "user" ? "flex-end" : "flex-start" }}>
-              <div style={styles.chatBubble(m.role === "user")}>{m.text}</div>
+              <div style={{ ...styles.chatBubble(m.role === "user"), whiteSpace: "normal" }}>{m.role === "user" ? m.text : <ChatText text={m.text} />}</div>
             </div>
           ))}
           {loading && (
