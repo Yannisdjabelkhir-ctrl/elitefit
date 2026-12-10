@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Camera, Loader2, Check, X } from 'lucide-react';
+import { premiumHeaders } from './license';
 
 const GOLD = '#C9A84C';
 const SURFACE = '#111111';
@@ -28,7 +29,7 @@ function MealPhotoAnalyzer({ onResult }) {
       try {
         const res = await fetch('/api/analyze-meal', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: premiumHeaders(),
           body: JSON.stringify({ image: base64, mediaType: file.type })
         });
         const data = await res.json();

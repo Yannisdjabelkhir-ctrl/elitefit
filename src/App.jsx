@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import React from "react";
 import { Home, LayoutList, Dumbbell, BarChart2, UtensilsCrossed, Calculator, RefreshCw, Bot, Target, Calendar, Plus, Trash2, Search, Send, Clock, Flame, ChevronRight, Zap, Building, Play, ChefHat, Filter } from "lucide-react";
 import MealPhotoAnalyzer from './MealPhotoAnalyzer';
+import { premiumHeaders, checkLicense, getLicenseKey, LICENSE_STORAGE_KEY, GUMROAD_URL } from './license';
 // ── Google Fonts ───────────────────────────────────────────────
 const fontLink = document.createElement("link");
 fontLink.rel = "stylesheet";
@@ -1022,7 +1023,7 @@ Réponds UNIQUEMENT avec ce JSON (pas de backticks, pas d'explication) :
     try {
       const res = await fetch("/api/generate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: premiumHeaders(),
         body: JSON.stringify({ prompt }),
       });
       const data = await res.json();
@@ -1529,7 +1530,7 @@ function Suivi({ sessions, onAddSession }) {
   );
 }
 
-function Nutrition({ journal, setJournal }) {
+function Nutrition({ journal, setJournal, isPremium }) {
   const [search, setSearch] = useState("");
   const [qty, setQty] = useState(1);
 
@@ -1542,13 +1543,13 @@ function Nutrition({ journal, setJournal }) {
     setSearch("");
     setQty(1);
   };
-  const handlePhotoResult = (data) => {
+  const handlePhotoResult = (d) => {
     addAliment({
-      nom: data.aliments.join(', '),
-      kcal: data.calories_estimees,
-      prot: data.proteines_g,
-      gluc: data.glucides_g,
-      lip: data.lipides_g,
+      nom: d.nom || "Repas",
+      kcal: Number(d.kcal) || 0,
+      prot: Number(d.prot) || 0,
+      gluc: Number(d.gluc) || 0,
+      lip: Number(d.lip) || 0,
     });
   };
   const remove = (i) => setJournal(journal.filter((_, idx) => idx !== i));
@@ -1592,7 +1593,15 @@ function Nutrition({ journal, setJournal }) {
             <label style={styles.label}>Quantité (portions)</label>
             <input style={styles.input} type="number" min="0.5" step="0.5" value={qty} onChange={(e) => setQty(e.target.value)} />
           </div>
-        </div> <MealPhotoAnalyzer onResult={handlePhotoResult} />        
+        </div> {isPremium ? <MealPhotoAnalyzer onResult={handlePhotoResult} /> : (
+          <div style={{ ...styles.card, display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+            <div style={{ fontSize: 22 }}>📸</div>
+            <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.5 }}>
+              <span style={{ color: C.gold, fontWeight: 700 }}>Analyse de repas par photo</span> — réservée aux abonnés Premium.{" "}
+              <a href={GUMROAD_URL} target="_blank" rel="noopener noreferrer" style={{ color: C.gold }}>S'abonner</a>
+            </div>
+          </div>
+        )}        
         {search && (
           <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, overflow: "hidden" }}>
             {filtered.map((a, i) => (
@@ -1650,7 +1659,7 @@ function CoachIA({ sessions, nutrition }) {
       const history = messages.map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: m.text }));
       const response = await fetch("/api/coach-chat", {
   method: "POST",
-  headers: { "Content-Type": "application/json" },
+  headers: premiumHeaders(),
   body: JSON.stringify({
     system: `Tu es un coach fitness professionnel francophone expert et motivant. ...Quand on te demande un programme, structure-le clairement avec :
 - Les jours d'entraînement
@@ -2734,19 +2743,25 @@ function Recettes({ programmeActif }) {
   );
 }
 
-// ── Premium Access Code ────────────────────────────────────────
-const ABONNEMENT_CODE = "PREMIUM999"; // Seul code qui débloque le Coach IA
+// ── Premium : clé de licence Gumroad ───────────────────────────
 
 function PremiumLock({ onUnlock }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
 
-  const handleUnlock = () => {
-    if (code.trim().toUpperCase() === ABONNEMENT_CODE) {
-      onUnlock(code.trim().toUpperCase());
-      setError("");
+  const [checking, setChecking] = useState(false);
+
+  const handleUnlock = async () => {
+    const key = code.trim();
+    if (!key || checking) return;
+    setChecking(true);
+    setError("");
+    const { valid, reason } = await checkLicense(key);
+    setChecking(false);
+    if (valid) {
+      onUnlock(key);
     } else {
-      setError("Code incorrect. Le Coach IA est réservé aux abonnés EliteFit Premium.");
+      setError(`${reason || "Clé invalide"}. Vérifie la clé de licence reçue dans ton e-mail Gumroad.`);
     }
   };
 
@@ -2760,26 +2775,26 @@ function PremiumLock({ onUnlock }) {
         Réservé aux abonnés Premium
       </div>
       <div style={{ fontSize: 13, color: C.muted, marginBottom: 24, lineHeight: 1.6 }}>
-        Le Coach IA est exclusivement réservé aux abonnés <span style={{ color: C.gold, fontWeight: 700 }}>EliteFit Premium à 9,99€/mois.</span>
+        Le Coach IA, le programme sur mesure et l'analyse photo sont réservés aux abonnés <span style={{ color: C.gold, fontWeight: 700 }}>EliteFit Premium à 9,99€/mois.</span>
         <br /><br />
-        Entre ton code reçu après ton abonnement.
+        Entre la clé de licence reçue par e-mail après ton abonnement.
       </div>
 
-      <label style={styles.label}>Ton code abonné</label>
+      <label style={styles.label}>Ta clé de licence</label>
       <input
-        style={{ ...styles.input, textAlign: "center", fontSize: 16, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase" }}
-        placeholder="TON CODE ICI"
+        style={{ ...styles.input, textAlign: "center", fontSize: 14, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase" }}
+        placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"
         value={code}
         onChange={e => setCode(e.target.value.toUpperCase())}
         onKeyDown={e => e.key === "Enter" && handleUnlock()}
       />
       {error && <div style={{ fontSize: 12, color: C.danger, marginBottom: 12, padding: "8px 12px", background: C.danger + "15", borderRadius: 8 }}>{error}</div>}
 
-      <button style={styles.goldBtn} onClick={handleUnlock}>Débloquer le Coach IA</button>
+      <button style={styles.goldBtn} onClick={handleUnlock} disabled={checking}>{checking ? "Vérification…" : "Débloquer le Premium"}</button>
 
       <div style={{ marginTop: 20, fontSize: 12, color: C.muted, lineHeight: 1.7 }}>
         Pas encore abonné ?<br />
-        <span style={{ color: C.gold, fontWeight: 700 }}>Abonne-toi à 9,99€/mois</span> pour débloquer<br />
+        <a href={GUMROAD_URL} target="_blank" rel="noopener noreferrer" style={{ color: C.gold, fontWeight: 700 }}>Abonne-toi à 9,99€/mois</a> pour débloquer<br />
         le Coach IA et toutes les fonctionnalités premium.
       </div>
     </div>
@@ -2882,22 +2897,29 @@ function NotificationBanner() {
       setMacroResult(data.macroResult || null);
       setProgrammeActif(data.programmeActif || null);
       setUserProfile(data.userProfile || null);
-      setIsPremium(data.isPremium || false);
       setDataLoaded(true);
     });
+  }, [user]);
+
+  // Premium : on revérifie la clé Gumroad à chaque ouverture (abonnement résilié = accès coupé)
+  useEffect(() => {
+    if (!user) return;
+    const key = getLicenseKey();
+    if (!key) { setIsPremium(false); return; }
+    checkLicense(key).then(({ valid }) => setIsPremium(valid));
   }, [user]);
 
   // Auto-save on every change
   useEffect(() => {
     if (!user || !dataLoaded) return;
-    save({ sessions, nutrition: nutritionJournal, macroResult, programmeActif, userProfile, isPremium });
-  }, [sessions, nutritionJournal, macroResult, programmeActif, dataLoaded, isPremium]);
+    save({ sessions, nutrition: nutritionJournal, macroResult, programmeActif, userProfile });
+  }, [sessions, nutritionJournal, macroResult, programmeActif, dataLoaded]);
 
   const handleLogin = (u) => {
   setUser(u);
   localStorage.setItem("elitefit_user", JSON.stringify(u));
 };  const handleLogout = () => { setUser(null); localStorage.removeItem("elitefit_user"); setDataLoaded(false); setSessions([]); setNutritionJournal([]); setMacroResult(null); setProgrammeActif(null); setUserProfile(null); setIsPremium(false); };
-  const handleUnlock = (code) => setIsPremium(true);
+  const handleUnlock = (key) => { try { localStorage.setItem(LICENSE_STORAGE_KEY, key); } catch {} setIsPremium(true); };
   const handleDeleteAccount = async () => {
     if (!window.confirm("Supprimer définitivement ton compte et toutes tes données (séances, nutrition, programme) de cet appareil ?\n\nCette action est irréversible. Si tu as un abonnement Premium, pense aussi à le résilier depuis ton e-mail Gumroad.")) return;
     try {
@@ -2993,7 +3015,7 @@ function NotificationBanner() {
         {tab === "programmes" && <Programmes onStartSession={handleStartSession} programmeActif={programmeActif} userProfile={userProfile} onSaveProfile={setUserProfile} isPremium={isPremium} onUnlock={handleUnlock} />}
         {tab === "exercices" && <Exercices />}
         {tab === "suivi" && <Suivi sessions={sessions} onAddSession={handleAddSession} programmeActif={programmeActif} />}
-        {tab === "nutrition" && <Nutrition journal={nutritionJournal} setJournal={setNutritionJournal} />}
+        {tab === "nutrition" && <Nutrition journal={nutritionJournal} setJournal={setNutritionJournal} isPremium={isPremium} />}
         {tab === "recettes" && <Recettes programmeActif={programmeActif} />}
         {tab === "macros" && <MacroCalculateur savedResult={macroResult} onSaveResult={setMacroResult} />}
         {tab === "substitutions" && <Substitutions />}
