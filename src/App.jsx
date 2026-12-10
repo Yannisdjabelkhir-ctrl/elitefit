@@ -6,7 +6,7 @@ import { premiumHeaders, checkLicense, getLicenseKey, LICENSE_STORAGE_KEY, GUMRO
 // ── Google Fonts ───────────────────────────────────────────────
 const fontLink = document.createElement("link");
 fontLink.rel = "stylesheet";
-fontLink.href = "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap";
+fontLink.href = "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800;900&display=swap";
 document.head.appendChild(fontLink);
 
 // ── Design tokens ──────────────────────────────────────────────
@@ -29,7 +29,7 @@ const styles = {
     minHeight: "100vh",
     background: "radial-gradient(ellipse at 20% 0%, #1a1200 0%, #0A0A0A 55%, #050505 100%)",
     color: C.text,
-    fontFamily: "'Outfit', 'Inter', sans-serif",
+    fontFamily: "'Inter', sans-serif",
     display: "flex",
     flexDirection: "column",
   },
@@ -48,12 +48,12 @@ const styles = {
     boxShadow: `0 4px 32px rgba(0,0,0,0.6), 0 1px 0 ${C.gold}18`,
   },
   logo: {
-    fontSize: 22,
-    fontWeight: 700,
-    letterSpacing: "0.1em",
+    fontSize: 30,
+    fontWeight: 400,
+    letterSpacing: "0.08em",
     textTransform: "uppercase",
     color: C.gold,
-    fontFamily: "'Playfair Display', serif",
+    fontFamily: "'Bebas Neue', sans-serif",
     textShadow: `0 0 30px ${C.gold}55`,
   },
   nav: {
@@ -85,11 +85,12 @@ const styles = {
     boxSizing: "border-box",
   },
   pageTitle: {
-    fontSize: 30,
-    fontWeight: 700,
+    fontSize: 40,
+    fontWeight: 400,
     marginBottom: 6,
-    letterSpacing: "-0.01em",
-    fontFamily: "'Playfair Display', serif",
+    letterSpacing: "0.03em",
+    lineHeight: 1,
+    fontFamily: "'Bebas Neue', sans-serif",
     textShadow: `0 2px 20px ${C.gold}33`,
   },
   pageSubtitle: {
@@ -851,7 +852,7 @@ function StreakDisplay({ sessions }) {
       }}>
         <div style={{ position: "absolute", top: -40, right: -40, width: 180, height: 180, borderRadius: "50%", background: `radial-gradient(circle, ${C.gold}18 0%, transparent 70%)`, pointerEvents: "none" }} />
         <div style={{ position: "absolute", bottom: -20, left: -20, width: 120, height: 120, borderRadius: "50%", background: `radial-gradient(circle, ${C.gold}10 0%, transparent 70%)`, pointerEvents: "none" }} />
-        <div style={{ fontSize: 24, fontWeight: 700, fontFamily: "'Playfair Display', serif", color: C.text, marginBottom: 6, position: "relative" }}>Bonjour 💪</div>
+        <div style={{ fontSize: 31, fontWeight: 400, letterSpacing: "0.03em", fontFamily: "'Bebas Neue', sans-serif", color: C.text, marginBottom: 6, position: "relative" }}>Bonjour 💪</div>
         <div style={{ fontSize: 13, color: C.muted, marginBottom: 18, position: "relative" }}>Prêt pour ta séance du jour ?</div>
         <button onClick={() => onNavigate("suivi")} style={{
           background: `linear-gradient(135deg, #b8860b, ${C.gold}, ${C.goldLight})`,
@@ -1087,7 +1088,7 @@ Réponds UNIQUEMENT avec ce JSON (pas de backticks, pas d'explication) :
         <div style={{ ...styles.card, background: "linear-gradient(135deg, #1a1200 0%, #0e0c00 50%, #0A0A0A 100%)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
             <div>
-              <div style={{ fontSize: 22, fontWeight: 800, fontFamily: "'Playfair Display', serif", color: C.gold }}>{selected.nom}</div>
+              <div style={{ fontSize: 29, fontWeight: 400, letterSpacing: "0.03em", fontFamily: "'Bebas Neue', sans-serif", color: C.gold }}>{selected.nom}</div>
               <div style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>{selected.duree} · {selected.niveau} · {selected.seances}x/semaine</div>
             </div>
           </div>
@@ -1172,7 +1173,7 @@ Réponds UNIQUEMENT avec ce JSON (pas de backticks, pas d'explication) :
       </button>
 
       <div style={{ ...styles.card, background: "linear-gradient(135deg, #1a1200 0%, #0e0c00 50%, #0A0A0A 100%)" }}>
-        <div style={{ fontSize: 20, fontWeight: 800, fontFamily: "'Playfair Display', serif", color: C.gold, marginBottom: 4 }}>Programme sur mesure</div>
+        <div style={{ fontSize: 26, fontWeight: 400, letterSpacing: "0.03em", fontFamily: "'Bebas Neue', sans-serif", color: C.gold, marginBottom: 4 }}>Programme sur mesure</div>
         <div style={{ fontSize: 12, color: C.muted }}>Remplis ton profil — l'IA génère un programme + tes macros personnalisées</div>
       </div>
 
@@ -1266,7 +1267,7 @@ Réponds UNIQUEMENT avec ce JSON (pas de backticks, pas d'explication) :
 
         {/* Programme header */}
         <div style={{ ...styles.card, background: "linear-gradient(135deg, #1a1200 0%, #0e0c00 50%, #0A0A0A 100%)" }}>
-          <div style={{ fontSize: 21, fontWeight: 800, fontFamily: "'Playfair Display', serif", color: C.gold, marginBottom: 6 }}>{progGenere.titre}</div>
+          <div style={{ fontSize: 27, fontWeight: 400, letterSpacing: "0.03em", fontFamily: "'Bebas Neue', sans-serif", color: C.gold, marginBottom: 6 }}>{progGenere.titre}</div>
           <div style={{ fontSize: 13, color: C.muted, marginBottom: 10 }}>{progGenere.resume}</div>
           <div style={{ fontSize: 12, color: C.text, background: `${C.gold}12`, borderRadius: 10, padding: "10px 14px", border: `1px solid ${C.gold}25` }}>
             <span style={{ color: C.gold, fontWeight: 700 }}>Conseil clé : </span>{progGenere.conseil_cle}
@@ -2284,7 +2285,7 @@ function LoginScreen({ onLogin }) {
       <div style={{ position: "relative", zIndex: 2, width: "100%", maxWidth: 420, display: "flex", flexDirection: "column", alignItems: "center" }}>
         {/* Logo */}
         <div style={{ textAlign: "center", marginBottom: 36 }}>
-          <div style={{ fontSize: 42, fontWeight: 700, color: C.gold, fontFamily: "'Playfair Display', serif", letterSpacing: "0.08em", textShadow: `0 2px 24px ${C.gold}66` }}>⚡ EliteFit</div>
+          <div style={{ fontSize: 56, fontWeight: 400, color: C.gold, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: "0.06em", textShadow: `0 2px 24px ${C.gold}66` }}>⚡ EliteFit</div>
           <div style={{ fontSize: 12, color: C.muted, marginTop: 8, letterSpacing: "0.14em", textTransform: "uppercase" }}>Ton coach fitness premium</div>
         </div>
 
@@ -2800,7 +2801,7 @@ function PremiumLock({ onUnlock }) {
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </div>
 
-      <div style={{ fontSize: 18, fontWeight: 800, fontFamily: "'Playfair Display', serif", color: C.gold, marginBottom: 8 }}>
+      <div style={{ fontSize: 23, fontWeight: 400, letterSpacing: "0.03em", fontFamily: "'Bebas Neue', sans-serif", color: C.gold, marginBottom: 8 }}>
         Réservé aux abonnés Premium
       </div>
       <div style={{ fontSize: 13, color: C.muted, marginBottom: 24, lineHeight: 1.6 }}>
