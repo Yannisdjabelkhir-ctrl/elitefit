@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.elitefit.twa",
+        "sha256_cert_fingerprints": ["29:28:87:04:77:72:14:2A:37:6A:4F:9F:9E:60:A0:02:43:68:C4:F3:CC:ED:1C:86:35:B8:A2:3B:7F:90:50:75"]
+      }
+    }]
