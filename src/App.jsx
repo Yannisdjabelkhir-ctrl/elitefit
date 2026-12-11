@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import React from "react";
-import { Home, LayoutList, Dumbbell, BarChart2, UtensilsCrossed, Calculator, RefreshCw, Bot, Target, Calendar, Plus, Trash2, Search, Send, Clock, Flame, ChevronRight, Zap, Building, Play, ChefHat, Filter } from "lucide-react";
+import { Home, LayoutList, Dumbbell, BarChart2, UtensilsCrossed, Calculator, RefreshCw, Bot, ShoppingBag, Target, Calendar, Plus, Trash2, Search, Send, Clock, Flame, ChevronRight, Zap, Building, Play, ChefHat, Filter } from "lucide-react";
 import MealPhotoAnalyzer from './MealPhotoAnalyzer';
-import { premiumHeaders, checkLicense, getLicenseKey, LICENSE_STORAGE_KEY, GUMROAD_URL } from './license';
+import { premiumHeaders, checkLicense, getLicenseKey, LICENSE_STORAGE_KEY, GUMROAD_URL, ETSY_SHOP_URL, IS_PLAY_APP } from './license';
 // ── Google Fonts ───────────────────────────────────────────────
 const fontLink = document.createElement("link");
 fontLink.rel = "stylesheet";
@@ -1598,8 +1598,8 @@ function Nutrition({ journal, setJournal, isPremium }) {
           <div style={{ ...styles.card, display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
             <div style={{ fontSize: 22 }}>📸</div>
             <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.5 }}>
-              <span style={{ color: C.gold, fontWeight: 700 }}>Analyse de repas par photo</span> — réservée aux abonnés Premium.{" "}
-              <a href={GUMROAD_URL} target="_blank" rel="noopener noreferrer" style={{ color: C.gold }}>S'abonner</a>
+              <span style={{ color: C.gold, fontWeight: 700 }}>Analyse de repas par photo</span> — réservée aux abonnés Premium.
+              {!IS_PLAY_APP && <>{" "}<a href={GUMROAD_URL} target="_blank" rel="noopener noreferrer" style={{ color: C.gold }}>S'abonner</a></>}
             </div>
           </div>
         )}        
@@ -2805,9 +2805,9 @@ function PremiumLock({ onUnlock }) {
         Réservé aux abonnés Premium
       </div>
       <div style={{ fontSize: 13, color: C.muted, marginBottom: 24, lineHeight: 1.6 }}>
-        Le Coach IA, le programme sur mesure et l'analyse photo sont réservés aux abonnés <span style={{ color: C.gold, fontWeight: 700 }}>EliteFit Premium à 9,99€/mois.</span>
+        Le Coach IA, le programme sur mesure et l'analyse photo sont réservés aux abonnés <span style={{ color: C.gold, fontWeight: 700 }}>EliteFit Premium{IS_PLAY_APP ? "" : " à 9,99€/mois"}.</span>
         <br /><br />
-        Entre la clé de licence reçue par e-mail après ton abonnement.
+        {IS_PLAY_APP ? "Tu as déjà une clé de licence Premium ? Entre-la ci-dessous." : "Entre la clé de licence reçue par e-mail après ton abonnement."}
       </div>
 
       <label style={styles.label}>Ta clé de licence</label>
@@ -2822,11 +2822,17 @@ function PremiumLock({ onUnlock }) {
 
       <button style={styles.goldBtn} onClick={handleUnlock} disabled={checking}>{checking ? "Vérification…" : "Débloquer le Premium"}</button>
 
-      <div style={{ marginTop: 20, fontSize: 12, color: C.muted, lineHeight: 1.7 }}>
-        Pas encore abonné ?<br />
-        <a href={GUMROAD_URL} target="_blank" rel="noopener noreferrer" style={{ color: C.gold, fontWeight: 700 }}>Abonne-toi à 9,99€/mois</a> pour débloquer<br />
-        le Coach IA et toutes les fonctionnalités premium.
-      </div>
+      {IS_PLAY_APP ? (
+        <div style={{ marginTop: 20, fontSize: 12, color: C.muted, lineHeight: 1.7 }}>
+          L'abonnement Premium sera bientôt disponible<br />directement dans l'application.
+        </div>
+      ) : (
+        <div style={{ marginTop: 20, fontSize: 12, color: C.muted, lineHeight: 1.7 }}>
+          Pas encore abonné ?<br />
+          <a href={GUMROAD_URL} target="_blank" rel="noopener noreferrer" style={{ color: C.gold, fontWeight: 700 }}>Abonne-toi à 9,99€/mois</a> pour débloquer<br />
+          le Coach IA et toutes les fonctionnalités premium.
+        </div>
+      )}
     </div>
   );
 }
@@ -2842,6 +2848,7 @@ const TABS = [
   { id: "macros",         label: "Macros",         icon: <Calculator size={15} /> },
   { id: "substitutions",  label: "Substitutions",  icon: <RefreshCw size={15} /> },
   { id: "coach",          label: "Coach IA",       icon: <Bot size={15} /> },
+  { id: "boutique",       label: "Boutique",       icon: <ShoppingBag size={15} />, href: ETSY_SHOP_URL },
 ];
 function useLocalReminders(sessions) {
   useEffect(() => {
@@ -3015,7 +3022,7 @@ function NotificationBanner() {
                 </div>
 
                 {TABS.map((t) => (
-                  <button key={t.id} onClick={() => goTo(t.id)}
+                  <button key={t.id} onClick={() => { if (t.href) { window.open(t.href, "_blank", "noopener,noreferrer"); setMenuOpen(false); } else goTo(t.id); }}
                     style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", textAlign: "left", padding: "11px 16px", borderRadius: 9, border: "none", cursor: "pointer", fontSize: 13, fontWeight: tab === t.id ? 700 : 500, background: tab === t.id ? C.gold + "22" : "transparent", color: tab === t.id ? C.gold : C.text, transition: "all 0.15s", letterSpacing: "0.02em" }}>
                     <span style={{ color: tab === t.id ? C.gold : C.muted }}>{t.icon}</span>
                     {t.label}

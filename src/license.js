@@ -25,3 +25,20 @@ export async function checkLicense(key) {
     return { valid: false, reason: "Connexion impossible, réessaie" };
   }
 }
+
+// Boutique EliteFit (Etsy) : ebooks PDF et produits physiques, utilisés hors de l'app.
+export const ETSY_SHOP_URL = "https://fitbyseghir.etsy.com";
+
+// true quand l'app tourne dans l'app Android du Play Store (TWA app.elitefit.twa).
+// Dans ce cas, aucun lien ni texte ne doit renvoyer vers un paiement hors Google Play
+// pour le Premium (règles de paiement Google Play).
+const TWA_FLAG = "elitefit_play_app";
+export const IS_PLAY_APP = (() => {
+  try {
+    if (document.referrer.startsWith("android-app://app.elitefit.twa")) {
+      sessionStorage.setItem(TWA_FLAG, "1");
+      return true;
+    }
+    return sessionStorage.getItem(TWA_FLAG) === "1";
+  } catch { return false; }
+})();
